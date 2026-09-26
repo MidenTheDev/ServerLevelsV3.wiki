@@ -57,6 +57,28 @@ mining:
 ```
 The max level is stored as a 32 bit integer, and therefore cannot be set above 2.14 billion. If you do not specify a max level, it will default to 100.
 
+# Telling the player when they gain exp
+ServerLevels allows you to send a message to the player's Action Bar when they gain exp in your systems. If you want your system to tell the player when they gain exp, we simply have to add the `show-exp-gain` option and set it to true:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  show-exp-gain: true
+```
+This is enough to get it to start sending messages, but if you have several systems you may want to customize the message that the player is sent to differentiate between them. You can do that by adding a `exp-gain-message` option and adding a String using MiniMessage formatting like this:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  show-exp-gain: true
+  exp-gain-message: "<green>Gained </green><dark_green>%exp%</dark_green><green> %system% exp</green>"
+```
+Here, the message will say "Gained [exp amount] mining exp". You can use %exp% in the String to put the amount of exp they're gaining, and %system% for the name of the level system just to make it easier to copy and paste your message between your systems.
+
 # EXP Gain Multiplier
 Sometimes, for example during a special event, you may want to add a multiplier for how fast players gain exp. To set such a multiplier, simply add the exp-gain-multiplier field to your system:
 ```yaml
