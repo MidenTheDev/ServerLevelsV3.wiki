@@ -84,10 +84,137 @@ mining:
 Now that this is enabled, you can switch to the milestones.yml file and add your customized rewards for each level. Details on this are in a separate, dedicated wiki page.
 
 # Gaining EXP
-Now that you have the details of your level system all set up, now you have to tell the plugin how exactly players are meant to gain experience. By default, the plugin supports 5 methods of gaining exp: using chat, killing mobs, killing players, breaking blocks, and placing blocks. Before we can add any of thes
+Now that you have the details of your level system all set up, now you have to tell the plugin how exactly players are meant to gain experience. By default, the plugin supports 5 methods of gaining exp: using chat, killing mobs, killing players, breaking blocks, and placing blocks. Before we can add any of these, we must first add the exp-gain section to your system:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+```
+Do not put anything next to exp-gain, as it serves as a configuration _section_ not a specific option.
 
 ## On Chat
-If you w
+If you want players to gain exp when they use the chat, you must add the on-chat option inside your exp-gain section like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-chat: 0.1
+```
+With the above configuration, players would gain 0.1 exp in this specific level system every time they send a message in chat.
+
+## On killing a mob
+If you want players to gain exp when they kill mobs, you must add the on-mobkill option to your exp-gain section like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-mobkill: 0.6
+```
+With the above configuration, players would gain 0.6 exp in this specific level system every time they kill a mob.
+
+If you want to give different amounts of exp for different mobs, you must configure the mobs.yml file as shown below. If you want to ONLY grant experience for mobs specified in the mobs.yml file, leave the on-mobkill option empty or omit it entirely.
+
+## On killing a player
+If you want players to gain exp when they kill players, you must add the on-playerkill option to your exp-gain section like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-playerkill: 0.6
+```
+With the above configuration, players would gain 0.6 exp in this specific level system every time they kill a player.
+
+## On breaking a block
+If you want players to gain exp when break blocks, you must add the on-blockbreak option to your exp-gain section like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-blockbreak: 0.1
+```
+With the above configuration, players would gain 0.1 exp in this specific level system every time they break a block.
+
+If you want to give different amounts of exp for different blocks, you must configure the blocks.yml file as shown below. If you want to only grant exp for the specified blocks, leave the on-blockbreak field empty or omit it entirely.
+
+## On placing a block
+If you want players to gain exp when break blocks, you must add the on-blockplace option to your exp-gain section like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-blockplace: 0.1
+```
+With the above configuration, players would gain 0.1 exp in this specific level system every time they place a block.
+
+If you want to give different amounts of exp for different blocks, you must configure the blocks.yml file as shown below. If you want to only grant exp for the specified blocks, leave the on-blockplace field empty or omit it entirely.
+
+# EXP Requirements Per Level
+In most games, the amount of exp required for level 10 is higher than the amount of exp required to simply reach level 1. To configure exactly how the experience requirements increase per level, we must add the exp-gain section to our system and its 3 required options: base-exp-req, exp-req-multiplier, and exp-scalar-type.
+
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  exp-gain:
+    on-blockbreak: 0.1
+  exp-requirements:
+    base-exp-req: 8.0
+    exp-req-multiplier: 0.5
+    exp-scalar-type: 'LINEAR'
+```
+In Server Levels, `base-exp-req` indicates the amount of exp required to reach level 1, and `exp-req-multiplier` is the factor by which the amount of required exp increases with each level according to the scalar type specified in `exp-scalar-type`. Currently, there are 2 supported scalar types, `LINEAR` and `EXPONENTIAL`
+
+## LINEAR Scalars
+The linear scalar causes the exp requirement to scale by a set amount each level. Take the following configuration for example:
+```yaml
+  exp-requirements:
+    base-exp-req: 8.0
+    exp-req-multiplier: 0.5
+    exp-scalar-type: 'LINEAR'
+```
+The formula for the linear type is `player-level * (base-exp-req * exp-req-multiplier) + base-exp-req`
+
+Or, in more understandable terms, we first multiply the base-exp-req by our exp-req-multiplier. In our example, this is 8 * 0.5 which gives us 4. Then, for every level after 1, we increase the amount of exp required for that level by the number we just got, in our example 4.
+
+So, to reach level 1, the player must get 8 exp. Then, to reach level 2, the player must get 12 exp (8 + 4). For level 3, 16 exp (12+4), and so on.
+
+Using this scalar type is good for when you want leveling up to feel difficult early on, but don't want the amount of exp required to balloon to incredibly large numbers or otherwise want the amount of required exp to increase by predictable amounts.
+
+## EXPONENTIAL Scalars
+The exponential scalar is the most common type of exp scalar out in the world, and functions by multiplying the exp requirement by a set multiplier each level.
+```yaml
+  exp-requirements:
+    base-exp-req: 8.0
+    exp-req-multiplier: 1.1
+    exp-scalar-type: 'EXPONENTIAL'
+```
+The formula is previous-exp-cost * exp-required-multiplier
+
+Or, in more understandable terms, we take how much exp the previous level costed, multiply it by our set multiplier, and the result is how much the next level costs.
+
+In the above example, our base requirement is 8, so to reach level 1 the player must get 8 exp. Then, to reach level 2, we take the previous exp cost (8) and multiply it by our multiplier (1.1) to get the exp requirement, in this case that's 8.8 exp. Then, to get to level 3, we take level 2's requirement of 8.8, mutliply THAT by 1.1 to get 9.68, and use 9.68 as the amount of exp required to reach level 3.
+
+This type of Scalar is great for if you want leveling to feel fast and easy early on but ramp up steadily over time. When using this system, exp requirements can reach ridiculous hights if unchecked, so make sure you're granting your players the amount of exp they need to reach those higher levels.
 
 # mobs.yml Configuration
 Say, for example, you're creating a traditional RPG leveling system where you kill mobs to level up. In a system like this, it make no sense to have every mob you kill count for the same amount of exp. That's where the mobs.yml file comes in.
@@ -95,3 +222,6 @@ Say, for example, you're creating a traditional RPG leveling system where you ki
 In the mobs.yml file, you can configure exactly how much exp any specific mob grants the player for every individual level system.
 
 **For plugins that add custom mobs** you won't configure those custom enemies here. Instead, you will configure those exp gains for your custom enemies in the plugin's dedicated compatibility file (plugins/ServerLevels/compatibility/plugin-name.yml).
+
+# blocks.yml Configuration
+Coming soon!
