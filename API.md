@@ -1,5 +1,38 @@
 # Loading the API
-For now, you will have to add the plugin directly to the build path of your plugin to access the API. A Maven repo for my plugins is coming soon.
+## Maven
+For maven, first add the Jitpack repository to your repositories if you haven't already:
+```xml
+<repository>
+      <id>jitpack.io</id>
+      <url>https://www.jitpack.io</url>
+</repository>
+```
+And add the following in your dependencies:
+```xml
+<dependency>
+      <groupId>com.github.MidenTheDev</groupId>
+      <artifactId>ServerLevelsV3</artifactId>
+      <version>1.0-SNAPSHOT-2</version>
+</dependency>
+```
+
+## Gradle
+For Gradle, you first have to add the Jitpack repository in your settings.gradle file at the end of your repositories:
+```gradle
+	dependencyResolutionManagement {
+		repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+		repositories {
+			mavenCentral()
+			maven { url 'https://www.jitpack.io' }
+		}
+	}
+```
+Then add the following in your dependencies:
+```gradle
+dependencies {
+	        implementation 'com.github.MidenTheDev:ServerLevelsV3:Tag'
+	}
+```
 
 # Events
 ## LevelUpEvent
