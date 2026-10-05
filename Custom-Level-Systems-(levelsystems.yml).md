@@ -79,6 +79,18 @@ mining:
 ```
 Here, the message will say "Gained [exp amount] mining exp". You can use %exp% in the String to put the amount of exp they're gaining, and %system% for the name of the level system just to make it easier to copy and paste your message between your systems.
 
+# Automatically adding players to the system
+By default, the players won't gain any experience in your level system. Either you have to add the player to the system via the /sl addSystem command, using the plugin's API, or have the system automatically add players to the system by adding the `auto-add-players` option to your levelsystem like so:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  auto-add-players: true
+```
+By adding this option, when a player joins the server they will automatically be added to the system. This is useful for any systems which always apply to all players, as it saves you the trouble of having to manually add every player yourself.
+
 # EXP Gain Multiplier
 Sometimes, for example during a special event, you may want to add a multiplier for how fast players gain exp. To set such a multiplier, simply add the exp-gain-multiplier field to your system:
 ```yaml
