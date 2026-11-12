@@ -24,7 +24,7 @@ default:
     exp-req-multiplier: 1.1
     exp-scalar-type: 'EXPONENTIAL'
 ```
-When creating our own level system, we start by choosing the name of the system. It is best to keep this internal name all lowercase, and it CANNOT contain spaces or any special characters. Letters, numbers, hyphens, and underscores are all allowed here. For the sake of example, lets create a level system called "mining" that will grant the player experience for breaking blocks in the world:
+When creating our own level system, we start by choosing the name of the system. It is best to keep this internal name all lowercase, and it CANNOT contain spaces or any special characters. Only letters, numbers, and underscores are allowed here. Systems with any other characters in their name (including hyphens) will be skipped when the plugin loads, and a warning will be logged in the console. For the sake of example, lets create a level system called "mining" that will grant the player experience for breaking blocks in the world:
 
 ```yaml
 mining:
@@ -117,6 +117,29 @@ mining:
 ```
 Now that this is enabled, you can switch to the milestones.yml file and add your customized rewards for each level. Details on this are in a separate, dedicated wiki page.
 
+# Announcing exp boosters
+Using the `/sl booster` command, you can start temporary exp boosters for your level systems, for example a double exp weekend. If you want everyone on the server to be told when a booster for your system starts and ends, add the `broadcast-boosters` option to your system:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  broadcast-boosters: true
+```
+The plugin comes with default messages for this, but just like the level up message you can customize them using the `booster-start-message` and `booster-end-message` options:
+```yaml
+mining:
+  enabled: true
+  send-message-on-levelup: true
+  levelup-message: '<green>You leveled up! New mining level: %level%</green>'
+  max-level: 20
+  broadcast-boosters: true
+  booster-start-message: "<gold>A <yellow>%multiplier%x</yellow> %system% booster has started! It lasts <yellow>%duration%</yellow>.</gold>"
+  booster-end-message: "<gold>The <yellow>%multiplier%x</yellow> %system% booster has ended.</gold>"
+```
+In both messages, %multiplier% is replaced with the booster's multiplier and %system% with the name of the level system. The start message can also use %duration% for how long the booster lasts. If `broadcast-boosters` is false or left out, boosters will still work, they just won't be announced.
+
 # Gaining EXP
 Now that you have the details of your level system all set up, now you have to tell the plugin how exactly players are meant to gain experience. By default, the plugin supports 5 methods of gaining exp: using chat, killing mobs, killing players, breaking blocks, and placing blocks. Before we can add any of these, we must first add the exp-gain section to your system:
 ```yaml
@@ -201,7 +224,7 @@ With the above configuration, players would gain 0.1 exp in this specific level 
 If you want to give different amounts of exp for different blocks, you must configure the blocks.yml file as shown below. If you want to only grant exp for the specified blocks, leave the on-blockplace field empty or omit it entirely.
 
 # EXP Requirements Per Level
-In most games, the amount of exp required for level 10 is higher than the amount of exp required to simply reach level 1. To configure exactly how the experience requirements increase per level, we must add the exp-gain section to our system and its 3 required options: base-exp-req, exp-req-multiplier, and exp-scalar-type.
+In most games, the amount of exp required for level 10 is higher than the amount of exp required to simply reach level 1. To configure exactly how the experience requirements increase per level, we must add the exp-requirements section to our system and its 3 required options: base-exp-req, exp-req-multiplier, and exp-scalar-type.
 
 ```yaml
 mining:
@@ -253,9 +276,65 @@ This type of Scalar is great for if you want leveling to feel fast and easy earl
 # mobs.yml Configuration
 Say, for example, you're creating a traditional RPG leveling system where you kill mobs to level up. In a system like this, it make no sense to have every mob you kill count for the same amount of exp. That's where the mobs.yml file comes in.
 
-In the mobs.yml file, you can configure exactly how much exp any specific mob grants the player for every individual level system.
+In the mobs.yml file, you can configure exactly how much exp any specific mob grants the player for every individual level system. Here is the default mobs.yml file:
+```yaml
+default:
+  ENDERMAN: 0.1
+  MANNEQUIN: 0.7
+```
+Just like milestones.yml, the file is split up by level system first, using the same name as the system in levelsystems.yml. Inside each system, you list the mobs and how much exp killing each one gives. The mob names are the names of Minecraft's entity types, which you can find in the [Paper documentation](https://jd.papermc.io/paper/org/bukkit/entity/EntityType.html). They are written in all caps with underscores instead of spaces, like `CAVE_SPIDER` or `WITHER_SKELETON`. If you misspell a mob, the plugin will log a warning and skip it.
 
-**For plugins that add custom mobs** you won't configure those custom enemies here. Instead, you will configure those exp gains for your custom enemies in the plugin's dedicated compatibility file (plugins/ServerLevels/compatibility/plugin-name.yml).
+Let's say we want to make a "combat" system where tougher mobs give more exp:
+```yaml
+combat:
+  ZOMBIE: 1.0
+  SKELETON: 1.2
+  CREEPER: 1.5
+  ENDERMAN: 3.0
+  WITHER: 100.0
+```
+Any mob that **isn't** listed here will give the amount of exp set in the system's `on-mobkill` option in levelsystems.yml. So if you only want the listed mobs to give exp, set `on-mobkill` to 0 or leave it out entirely. On the other hand, if you want every mob to give exp except for a few, set `on-mobkill` to your default amount and list the exceptions here with 0.
+
+Only real mobs (and mannequins) can give exp, so players can't farm exp by breaking armor stands or other non-living entities. Killing players is configured separately with the `on-playerkill` option in levelsystems.yml.
+
+**For plugins that add custom mobs** you won't configure those custom enemies here. Instead, you will configure those exp gains for your custom enemies in the plugin's dedicated compatibility file (plugins/ServerLevels/Compat/plugin-name.yml). See the [[Separate Plugin Compatibility|Separate-Plugin-Compatibility]] page for more details.
 
 # blocks.yml Configuration
-Coming soon!
+The blocks.yml file works the same way as mobs.yml, but for breaking and placing blocks. Here is the default blocks.yml file:
+```yaml
+mining:
+  break:
+    no-silk:
+      DIAMOND_ORE: 1.1
+      DEEPSLATE_DIAMOND_ORE: 1.2
+      DEEPSLATE_EMERALD_ORE: 15.0
+    silk:
+      GRASS_BLOCK: 0.01
+      DIAMOND_ORE: 0.0
+      DEEPSLATE_DIAMOND_ORE: 0.0
+      DEEPSLATE_EMERALD_ORE: 0.0
+  place:
+    RAIL: 0.03
+    POWERED_RAIL: 0.08
+```
+Each level system has two sections: `break` for breaking blocks, and `place` for placing them. The block names are the names of Minecraft's materials, which you can find in the [Paper documentation](https://jd.papermc.io/paper/org/bukkit/Material.html), written in all caps with underscores just like the mob names.
+
+## Breaking blocks
+The `break` section is split into two more sections, `no-silk` and `silk`. Blocks listed under `no-silk` are used when the player breaks a block **without** Silk Touch on the item in their main hand, and blocks under `silk` are used when they **do** have Silk Touch.
+
+This lets you stop players from farming exp by placing and re-mining ores with a Silk Touch pickaxe. In the default config above, breaking diamond ore normally gives 1.1 exp, but breaking it with Silk Touch gives nothing.
+
+Any block that isn't listed in the matching section will give the amount of exp set in the system's `on-blockbreak` option in levelsystems.yml. Just like with mobs, if you only want the listed blocks to give exp, set `on-blockbreak` to 0 or leave it out. Keep in mind that the two sections are completely separate, so a block listed under `no-silk` but not under `silk` will give the default `on-blockbreak` amount when mined with Silk Touch.
+
+## Placing blocks
+The `place` section is a simple list of blocks and how much exp placing each one gives:
+```yaml
+building:
+  place:
+    STONE_BRICKS: 0.2
+    GLASS: 0.1
+    BEACON: 10.0
+```
+Any block that isn't listed will give the amount set in the system's `on-blockplace` option in levelsystems.yml.
+
+After making changes to mobs.yml or blocks.yml, run `/sl reload` to apply them.
